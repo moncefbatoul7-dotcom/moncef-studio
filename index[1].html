@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moncef Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b12;color:white;font-family:Arial}
+header{background:#171724;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{color:#a78bfa;font-size:24px;font-weight:bold}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+button,a{cursor:pointer}
+nav button{background:none;border:0;color:white}
+main{max-width:1100px;margin:auto;padding:25px}
+section{display:none}
+section.active{display:block}
+.hero{text-align:center;padding:65px 15px}
+h1{font-size:42px}
+h1 span{color:#a78bfa}
+.card{background:#191923;padding:22px;border-radius:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+input,select{width:100%;padding:12px;margin:8px 0;background:#292938;color:white;border:1px solid #444;border-radius:7px}
+.btn{background:#8b5cf6;color:white;border:0;padding:12px 18px;border-radius:8px;margin:5px}
+.secondary{background:#333}
+.muted{color:#aaa}
+h2{color:#c4b5fd}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">MONCEF STUDIO</div>
+<nav>
+<button onclick="page('home')">Accueil</button>
+<button onclick="page('shop')">Boutique</button>
+<button onclick="page('products')">Produits</button>
+<button onclick="page('orders')">Commandes</button>
+<button onclick="page('plans')">Abonnements</button>
+<button onclick="page('account')">Compte</button>
+</nav>
+</header>
+<main>
+
+<section id="home" class="active">
+<div class="hero">
+<h1>Build Your <span>Business</span></h1>
+<p class="muted">Crée ta boutique et développe ton business avec Moncef Studio.</p>
+<button class="btn" onclick="page('account')">Commencer gratuitement</button>
+</div>
+<div class="grid">
+<div class="card"><h2>🏪 Boutique</h2><p>Crée ton espace vendeur.</p></div>
+<div class="card"><h2>📦 Produits</h2><p>Gère ton catalogue.</p></div>
+<div class="card"><h2>📊 Dashboard</h2><p>Gère ton activité.</p></div>
+</div>
+</section>
+
+<section id="account">
+<h1>Mon compte</h1>
+<div class="card">
+<h2>Inscription / Connexion</h2>
+<input id="username" placeholder="Nom complet">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Mot de passe">
+<button class="btn" onclick="register()">Créer mon compte</button>
+<button class="btn secondary" onclick="login()">Connexion</button>
+<p id="accountMsg"></p>
+<button class="btn secondary" onclick="logout()">Déconnexion</button>
+</div>
+</section>
+
+<section id="shop">
+<h1>Ma boutique</h1>
+<div class="card">
+<input id="shopname" placeholder="Nom de la boutique">
+<input id="description" placeholder="Description">
+<button class="btn" onclick="saveShop()">Enregistrer ma boutique</button>
+<p id="shopMsg"></p>
+</div>
+</section>
+
+<section id="products">
+<h1>Mes produits</h1>
+<div class="card">
+<input id="productName" placeholder="Nom du produit">
+<input id="productPrice" type="number" min="0" placeholder="Prix">
+<button class="btn" onclick="addProduct()">Ajouter le produit</button>
+</div>
+<div id="productList"></div>
+</section>
+
+<section id="orders">
+<h1>Commandes</h1>
+<div id="orderList"></div>
+<p class="muted">Les commandes seront disponibles ici lorsqu'un système de commande sera connecté.</p>
+</section>
+
+<section id="plans">
+<h1>Nos abonnements</h1>
+<div class="grid">
+<div class="card"><h2>PRO</h2><h1>5$</h1><p>Par mois</p><button class="btn" onclick="choosePlan('Pro',5)">Choisir Pro</button></div>
+<div class="card"><h2>BUSINESS</h2><h1>15$</h1><p>Par mois</p><button class="btn" onclick="choosePlan('Business',15)">Choisir Business</button></div>
+</div>
+<p id="planMsg"></p>
+<p class="muted">Les demandes sont enregistrées localement. Aucun paiement réel n'est effectué.</p>
+</section>
+
+</main>
+<script>
+function get(key,def){try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}}
+function page(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+if(id==='products')renderProducts();
+if(id==='orders')renderOrders();
+}
+function register(){
+let name=username.value.trim(),mail=email.value.trim(),pass=password.value;
+if(!name||!mail||pass.length<6){accountMsg.textContent="Remplis les champs. Mot de passe : 6 caractères minimum.";return}
+let users=get('msUsers',[]);
+if(users.some(u=>u.email===mail)){accountMsg.textContent="Email déjà utilisé.";return}
+users.push({name,email:mail,password:pass});
+localStorage.setItem('msUsers',JSON.stringify(users));
+localStorage.setItem('msCurrent',mail);
+accountMsg.textContent="Compte créé !";
+}
+function login(){
+let u=get('msUsers',[]).find(x=>x.email===email.value.trim()&&x.password===password.value);
+if(!u){accountMsg.textContent="Identifiants incorrects.";return}
+localStorage.setItem('msCurrent',u.email);
+accountMsg.textContent="Bienvenue "+u.name+" !";
+}
+function logout(){localStorage.removeItem('msCurrent');accountMsg.textContent="Déconnecté."}
+function saveShop(){
+if(!localStorage.getItem('msCurrent')){shopMsg.textContent="Connecte-toi d'abord.";return}
+localStorage.setItem('msShop',JSON.stringify({name:shopname.value,description:description.value}));
+shopMsg.textContent="Boutique enregistrée !";
+}
+function addProduct(){
+if(!localStorage.getItem('msCurrent')){alert("Connecte-toi d'abord.");return}
+let name=productName.value.trim(),price=Number(productPrice.value);
+if(!name||!Number.isFinite(price)||price<=0){alert("Vérifie le nom et le prix.");return}
+let p=get('msProducts',[]);
+p.push({name,price});
+localStorage.setItem('msProducts',JSON.stringify(p));
+productName.value='';productPrice.value='';
+renderProducts();
+}
+function renderProducts(){
+let p=get('msProducts',[]);
+productList.innerHTML=p.length?p.map((x,i)=>`<div class="card">${safe(x.name)} — ${x.price} DA <button class="btn secondary" onclick="deleteProduct(${i})">Supprimer</button></div>`).join(''):"<p>Aucun produit.</p>";
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function deleteProduct(i){let p=get('msProducts',[]);p.splice(i,1);localStorage.setItem('msProducts',JSON.stringify(p));renderProducts()}
+function renderOrders(){orderList.innerHTML="<div class='card'>Aucune commande connectée pour le moment.</div>"}
+function choosePlan(name,price){
+if(!localStorage.getItem('msCurrent')){planMsg.textContent="Connecte-toi d'abord.";return}
+let p=get('mwPayments',[]);
+p.push({name:localStorage.getItem('msCurrent'),email:localStorage.getItem('msCurrent'),plan:price,status:'En attente',date:new Date().toLocaleString()});
+localStorage.setItem('mwPayments',JSON.stringify(p));
+planMsg.textContent="Demande "+name+" enregistrée. Paiement à confirmer.";
+}
+</script>
+</body>
+</html>
